@@ -171,8 +171,9 @@ export const imgTagStyleString =
       if (imgUrl) {
         //网络图片
         if (imgUrl.startsWith("http") || imgUrl.startsWith("https")) {
+          let httpRequest: http.HttpRequest | undefined
           try {
-            let httpRequest = http.createHttp();
+            httpRequest = http.createHttp()
             httpRequest.request(imgUrl).then((response) => {
               const imageSource = image.createImageSource((response.result as ArrayBuffer).slice(0,
                 (response.result as ArrayBuffer).byteLength))
@@ -192,9 +193,14 @@ export const imgTagStyleString =
                   objectFit: ImageFit.Contain
                 }))
               })
-            });
+            }, () => {
+              // 请求失败时保留占位文本
+            }).finally(() => {
+              httpRequest?.destroy()
+            })
             return new MutableStyledString(content)
           } catch (e) {
+            httpRequest?.destroy()
           }
         } else {
           //本地图片
